@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+option java_package = "kr.alpha93.watchunlock.preferences";
+option java_multiple_files = true;
+
+message Preferences {
+    bool current = 1;
+    int32 base_lock_time = 2;
+}
