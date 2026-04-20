@@ -1,0 +1,8 @@
+[versions]
+kotlin = "2.3.20"
+kotlin-jvm = "25"
+
+[libraries]
+binResources = { module = "com.aliucord:binary-resources", version = "2.0.0" }
+
+[plugins]
