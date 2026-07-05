@@ -1,0 +1,96 @@
+/*
+ * Copyright 2016 Google Inc. All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.google.devrel.gmscore.tools.apk.arsc;
+
+import org.jetbrains.annotations.Nullable;
+
+import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Represents an XML resource map chunk.
+ *
+ * <p>This chunk maps attribute ids to the resource ids of the attribute resource that defines the
+ * attribute (e.g. type, enum values, etc.).
+ */
+public class XmlResourceMapChunk extends Chunk {
+
+    /**
+     * The size of a resource reference for {@code resources} in bytes.
+     */
+    private static final int RESOURCE_SIZE = 4;
+
+    /**
+     * Contains a mapping of attributeID to resourceID. For example, the attributeID 2 refers to the
+     * resourceID returned by {@code resources.get(2)}.
+     */
+    private final List<Integer> resources = new ArrayList<>();
+
+    public XmlResourceMapChunk(int[] resources, @Nullable Chunk parent) {
+        super(8, parent);
+        this.addAll(resources);
+    }
+
+    protected XmlResourceMapChunk(ByteBuffer buffer, @Nullable Chunk parent) {
+        super(buffer, parent);
+    }
+
+    @Override
+    protected void init(ByteBuffer buffer) {
+        super.init(buffer);
+        this.addAll(enumerateResources(buffer));
+    }
+
+    private int[] enumerateResources(ByteBuffer buffer) {
+        int resourceCount = (getOriginalChunkSize() - getOriginalHeaderSize()) / RESOURCE_SIZE;
+        int[] results = new int[resourceCount];
+
+        int offset = getOriginalOffset() + getOriginalHeaderSize();
+        buffer.mark();
+        buffer.position(offset);
+        for (int i = 0; i < resourceCount; ++i) {
+            results[i] = buffer.getInt();
+        }
+        buffer.reset();
+
+        return results;
+    }
+
+    /**
+     * Returns the resource ID that this {@code attributeId} maps to.
+     */
+    public BinaryResourceIdentifier getResourceId(int attributeId) {
+        return BinaryResourceIdentifier.create(resources.get(attributeId));
+    }
+
+    private void addAll(final int[] resources) {
+        for (int resource : resources) this.resources.add(resource);
+    }
+
+    @Override
+    protected Type getType() {
+        return Chunk.Type.XML_RESOURCE_MAP;
+    }
+
+    @Override
+    protected void writePayload(GrowableByteBuffer buffer) {
+        for (Integer resource : resources) {
+            buffer.putInt(resource);
+        }
+    }
+}

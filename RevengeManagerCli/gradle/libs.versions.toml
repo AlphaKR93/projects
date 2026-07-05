@@ -1,8 +1,17 @@
 [versions]
-kotlin = "2.3.20"
+kotlin = "2.4.0"
 kotlin-jvm = "25"
+
+idea = "1.4.1"
+detekt = "2.0.0-alpha.5"
+shadow = "9.4.3"
+
+
+[plugins]
+detekt = { id = "dev.detekt", version.ref = "detekt" }
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
+idea = { id = "org.jetbrains.gradle.plugin.idea-ext", version.ref = "idea" }
+
 
 [libraries]
 binResources = { module = "com.aliucord:binary-resources", version = "2.0.0" }
-
-[plugins]

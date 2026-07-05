@@ -6,6 +6,9 @@ dependencies {
     implementation(catalog(libs))
 
     implementation(kotlin("gradle-plugin", version = libs.versions.kotlin.asProvider().get()))
+    implementation(libraryOf(libs.plugins.detekt))
+    implementation(libraryOf(libs.plugins.shadow))
+    implementation(libraryOf(libs.plugins.idea))
 }
 
 // <editor-fold desc="Helper functions" defaultstate="collapsed"> // @formatter:off

@@ -7,11 +7,15 @@ pluginManagement {
     }
 }
 
-dependencyResolutionManagement @Suppress("UnstableApiUsage") {
+@Suppress("UnstableApiUsage")
+dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         mavenLocal()
         mavenCentral()
+        google()
+        maven("https://maven.aliucord.com/snapshots") { name = "Aliucord" }
+        maven("https://jitpack.io") { name = "Jitpack" }
     }
 }
 
@@ -21,3 +25,4 @@ plugins {
 
 rootProject.name = "revenge-manager-cli"
 include(":app")
+includeBuild("libs/bin-res")
